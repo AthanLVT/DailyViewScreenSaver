@@ -20,5 +20,11 @@ contextBridge.exposeInMainWorld("dailyView", {
   onScreenSaverMode: callback => {
     ipcRenderer.on("dailyview:mode", (_event, mode) => callback(mode));
   },
-  screenSaverInput: () => ipcRenderer.send("dailyview:screensaver-input")
+  screenSaverInput: () => ipcRenderer.send("dailyview:screensaver-input"),
+
+  // Sent after settings are saved, so a new Reclaim key or Spotify client ID
+  // is picked up without waiting for the next scheduled refresh.
+  onRefreshRequest: callback => {
+    ipcRenderer.on("dailyview:refresh-request", () => callback());
+  }
 });

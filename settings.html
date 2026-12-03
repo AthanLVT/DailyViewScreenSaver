@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DailyView Settings</title>
+  <style>
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      min-height: 100%;
+      background: #101318;
+      color: #f2f4f7;
+      font-family: "Segoe UI", sans-serif;
+    }
+
+    form {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      padding: 26px 28px 22px;
+    }
+
+    h1 { margin: 0; font-size: 24px; font-weight: 600; }
+    h2 {
+      margin: 0 0 14px;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      color: #86d7a8;
+    }
+
+    section {
+      padding: 18px 18px 14px;
+      background: #1b242e;
+      border: 1px solid #303b49;
+      border-radius: 12px;
+    }
+
+    .row {
+      display: grid;
+      grid-template-columns: 130px 1fr;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+    .row > label { color: #d4deeb; font-size: 14px; }
+
+    .field { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .unit { color: #929ba8; font-size: 13px; }
+
+    input[type="number"], input[type="text"], input[type="password"] {
+      min-width: 0;
+      padding: 9px 11px;
+      color: #f2f4f7;
+      background: #121820;
+      border: 1px solid #3a4655;
+      border-radius: 8px;
+      font: inherit;
+      font-size: 14px;
+    }
+    input[type="number"] { width: 90px; }
+    input[type="text"], input[type="password"] { width: 100%; }
+    input:focus { outline: 2px solid #68c994; outline-offset: 1px; border-color: transparent; }
+
+    .check {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: -4px 0 10px 142px;
+      color: #a9b6c6;
+      font-size: 13px;
+    }
+    .check input { accent-color: #68c994; }
+
+    .hint { margin: 2px 0 0; color: #929ba8; font-size: 12px; line-height: 1.45; }
+
+    .actions {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 10px;
+      margin-top: 2px;
+    }
+    #status { flex: 1; font-size: 13px; color: #86d7a8; }
+    #status.error { color: #ed9ba6; }
+
+    button {
+      padding: 9px 18px;
+      color: #d4deeb;
+      background: #293544;
+      border: 1px solid #465366;
+      border-radius: 8px;
+      font: inherit;
+      font-size: 14px;
+      cursor: pointer;
+    }
+    button:hover { background: #354253; }
+    button.primary { color: #b8f5d0; background: #2d5a43; border-color: #68c994; }
+    button.primary:hover { background: #3a7355; }
+    button:disabled { opacity: .55; cursor: default; }
+  </style>
+</head>
+<body>
+  <form id="settings-form" autocomplete="off">
+    <h1>DailyView Settings</h1>
+
+    <section>
+      <h2>Screen saver</h2>
+      <div class="row">
+        <label for="idle-minutes">Start after</label>
+        <div class="field">
+          <input id="idle-minutes" type="number" min="1" max="480" step="1" required>
+          <span class="unit">minutes without keyboard or mouse use</span>
+        </div>
+      </div>
+      <div class="row">
+        <label for="transition-seconds">Time screen for</label>
+        <div class="field">
+          <input id="transition-seconds" type="number" min="1" max="300" step="1" required>
+          <span class="unit">seconds, then the full dashboard</span>
+        </div>
+      </div>
+      <p class="hint">Ctrl+Alt+PageDown shows the time screen right away. "Start screen saver now" in the tray menu goes straight to the full dashboard.</p>
+    </section>
+
+    <section>
+      <h2>Reclaim</h2>
+      <div class="row">
+        <label for="reclaim-key">API key</label>
+        <div class="field">
+          <input id="reclaim-key" type="password" spellcheck="false" placeholder="Paste your Reclaim API key">
+        </div>
+      </div>
+      <label class="check"><input id="show-key" type="checkbox"> Show key</label>
+      <p class="hint">Create a key in Reclaim's developer settings. It is stored encrypted on this PC. Leave it empty to run without Reclaim.</p>
+    </section>
+
+    <section>
+      <h2>Spotify</h2>
+      <div class="row">
+        <label for="spotify-client-id">Client ID</label>
+        <div class="field">
+          <input id="spotify-client-id" type="text" spellcheck="false" placeholder="Paste your Spotify app client ID">
+        </div>
+      </div>
+      <p class="hint">Create an app at developer.spotify.com/dashboard to get a client ID. Then use "Connect Spotify" on the dashboard.</p>
+    </section>
+
+    <div class="actions">
+      <span id="status" role="status"></span>
+      <button id="close-button" type="button">Close</button>
+      <button id="save-button" class="primary" type="submit">Save</button>
+    </div>
+  </form>
+
+  <script>
+    const api = window.dailyViewSettings;
+    const form = document.getElementById("settings-form");
+    const idleMinutes = document.getElementById("idle-minutes");
+    const transitionSeconds = document.getElementById("transition-seconds");
+    const reclaimKey = document.getElementById("reclaim-key");
+    const spotifyClientId = document.getElementById("spotify-client-id");
+    const showKey = document.getElementById("show-key");
+    const saveButton = document.getElementById("save-button");
+    const status = document.getElementById("status");
+
+    function setStatus(message, isError = false) {
+      status.textContent = message;
+      status.classList.toggle("error", isError);
+    }
+
+    function fill(values) {
+      idleMinutes.value = values.idleMinutes;
+      transitionSeconds.value = values.transitionSeconds;
+      reclaimKey.value = values.reclaimApiKey || "";
+      spotifyClientId.value = values.spotifyClientId || "";
+    }
+
+    async function load() {
+      try {
+        fill(await api.get());
+      } catch (error) {
+        setStatus("Could not load settings.", true);
+      }
+    }
+
+    showKey.addEventListener("change", () => {
+      reclaimKey.type = showKey.checked ? "text" : "password";
+    });
+
+    form.addEventListener("input", () => setStatus(""));
+
+    form.addEventListener("submit", async event => {
+      event.preventDefault();
+      saveButton.disabled = true;
+      setStatus("Saving…");
+
+      try {
+        const result = await api.save({
+          idleMinutes: idleMinutes.value,
+          transitionSeconds: transitionSeconds.value,
+          reclaimApiKey: reclaimKey.value,
+          spotifyClientId: spotifyClientId.value
+        });
+
+        if (!result.ok) {
+          setStatus(result.error || "Could not save settings.", true);
+        } else {
+          fill(result.values);
+          setStatus("Saved. Changes apply right away.");
+        }
+      } catch (error) {
+        setStatus("Could not save settings.", true);
+      } finally {
+        saveButton.disabled = false;
+      }
+    });
+
+    document.getElementById("close-button").addEventListener("click", () => api.close());
+
+    load();
+  </script>
+</body>
+</html>
