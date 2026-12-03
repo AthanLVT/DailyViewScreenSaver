@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DailyView</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main class="dashboard">
+    <section class="left-column">
+      <div class="play-stack">
+        <button id="start-work-button" class="play-button" title="Start working on this item">▶</button>
+        <button id="stop-work-button" class="stop-button" title="Stop the task you started">■</button>
+      </div>
+      <section class="top-left">
+        <div class="top-row">
+          <div class="weather">
+            <div class="weather-icon">☀</div>
+            <div>
+              <div class="temperature">--°</div>
+              <div class="weather-description">Weather loading soon</div>
+            </div>
+          </div>
+          <div class="spotify-column">
+          <section id="spotify-widget" class="spotify-widget">
+            <img id="spotify-art" class="spotify-art hidden" alt="">
+            <div class="spotify-info hidden">
+              <div id="spotify-title">Nothing playing</div>
+              <div id="spotify-artist">Spotify</div>
+              <div class="spotify-progress"><div id="spotify-progress-fill"></div></div>
+            </div>
+            <button id="spotify-connect" class="spotify-connect" type="button">Connect Spotify</button>
+          </section>
+          <button id="exit-screensaver" class="exit-screensaver-button" title="Exit DailyView">
+            <span class="exit-icon">↗</span>
+            <span>Exit</span>
+          </button>
+          </div>
+        </div>
+        <div class="clock-row">
+          <div class="clock-section">
+            <div id="clock">--:--</div>
+            <div id="date"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="productivity-columns">
+        <section class="tasks-section">
+          <div class="section-heading">
+            <div class="heading-left">
+              <h2>Tasks</h2>
+              <button id="open-reclaim" class="heading-button" type="button" title="Open Reclaim to add tasks">+ Add in Reclaim</button>
+            </div>
+            <span id="task-count">0 remaining</span>
+          </div>
+          <div class="progress-track"><div id="progress-bar"></div></div>
+          <div id="task-list"></div>
+          <button id="view-all-tasks" class="view-all-button">View all tasks →</button>
+        </section>
+
+        <section class="habits-section">
+          <div class="section-heading">
+            <div class="heading-left">
+              <h2>Habits</h2>
+              <button id="reset-habits" class="heading-button" type="button" title="Clear completed habits and reload from Reclaim">↺ Reset</button>
+            </div>
+            <span id="habit-count">0 today</span>
+          </div>
+          <div id="habit-list"></div>
+        </section>
+      </section>
+
+      <section class="pinned-section">
+        <div class="section-heading">
+          <h2>Pinned reminders</h2>
+          <span class="pin-subtitle">Up to 5 important items</span>
+        </div>
+        <div id="pinned-list"></div>
+      </section>
+    </section>
+
+    <section class="right-column">
+      <div class="widget-row">
+        <section id="true-next-panel" class="next-widget true-next-widget">
+          <div class="widget-label">UP NEXT</div>
+          <div id="true-next-name">Loading...</div>
+          <div id="true-next-detail"></div>
+          <div id="work-status" class="work-status"></div>
+        </section>
+        <section id="next-event-panel" class="next-widget event-widget">
+          <div class="widget-label">NEXT EVENT</div>
+          <div id="next-event-name">Loading...</div>
+          <div id="next-event-time"></div>
+        </section>
+      </div>
+
+      <section class="calendar-section">
+        <header class="calendar-header">
+          <div>
+            <h1>Today's Schedule</h1>
+            <p id="calendar-date"></p>
+          </div>
+          <div class="calendar-controls">
+            <span id="sync-status" class="sync-status"></span>
+            <button id="google-connect" class="calendar-label hidden" type="button">Connect Google Calendar</button>
+            <button id="calendar-view-toggle" class="calendar-label" type="button">DAY VIEW</button>
+          </div>
+        </header>
+        <div id="all-day-row" class="all-day-row"></div>
+        <div class="calendar-scroll">
+          <div class="timeline" id="timeline">
+            <div id="events" class="events-layer"></div>
+          </div>
+        </div>
+      </section>
+    </section>
+  </main>
+
+  <div id="task-modal" class="modal hidden">
+    <div class="modal-content">
+      <header class="modal-header">
+        <div>
+          <h2>All Tasks</h2>
+          <p>Pin important tasks to your dashboard. Maximum 5 pinned reminders.</p>
+        </div>
+        <button id="close-task-modal" class="close-button">✕</button>
+      </header>
+      <div id="all-task-list"></div>
+    </div>
+  </div>
+
+  <!-- Screen saver time screen: covers the dashboard until the full saver starts -->
+  <div id="time-screen" class="time-screen is-visible">
+    <div id="time-screen-clock">--:--</div>
+    <div id="time-screen-date"></div>
+  </div>
+
+  <script src="renderer.js"></script>
+</body>
+</html>

@@ -1,0 +1,1552 @@
+
+/* =========================================
+   DAILYVIEW GLOBAL
+   ========================================= */
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+}
+
+body {
+  background: #101318;
+  color: #f2f4f7;
+  font-family: "Segoe UI", sans-serif;
+}
+
+button {
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.dashboard {
+  display: grid;
+  grid-template-columns: 46fr 54fr;
+  width: 100vw;
+  height: 100vh;
+  padding: 23px;
+  gap: 22px;
+  overflow: hidden;
+}
+
+/* =========================================
+   LEFT COLUMN
+   ========================================= */
+
+.left-column {
+  display: flex;
+  flex-direction: column;
+  gap: 17px;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.top-left {
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+}
+
+.weather {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+}
+
+.weather-icon {
+  font-size: 42px;
+  color: #f6c66a;
+}
+
+.temperature {
+  font-size: 31px;
+  font-weight: 600;
+}
+
+.weather-description {
+  font-size: 14px;
+  color: #929ba8;
+}
+
+.clock-section {
+  padding: 8px 0 17px;
+  border-bottom: 1px solid #292e38;
+  margin-top: 8px;
+}
+
+#clock {
+  font-size: clamp(65px, 6.2vw, 115px);
+  font-weight: 300;
+  letter-spacing: -5px;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+#date {
+  font-size: 17px;
+  color: #929ba8;
+  margin-top: 4px;
+}
+
+/* =========================================
+   TASK AND HABIT COLUMNS
+   ========================================= */
+
+.productivity-columns {
+  display: grid;
+  grid-template-columns: 1.35fr 0.85fr;
+  gap: 13px;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.tasks-section,
+.habits-section {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.section-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 5px;
+  margin-bottom: 10px;
+  flex-shrink: 0;
+}
+
+h1,
+h2,
+p {
+  margin: 0;
+}
+
+h1 {
+  font-size: 29px;
+  font-weight: 550;
+}
+
+h2 {
+  font-size: 22px;
+  font-weight: 600;
+}
+
+#task-count,
+#habit-count,
+.pin-subtitle {
+  color: #929ba8;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.progress-track {
+  height: 5px;
+  border-radius: 10px;
+  background: #292e38;
+  margin-bottom: 13px;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+#progress-bar {
+  height: 100%;
+  width: 0%;
+  background: #66a6f5;
+  transition: width .25s;
+}
+
+#task-list,
+#habit-list {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* =========================================
+   TASK CARDS
+   ========================================= */
+
+.task,
+.habit-card {
+  position: relative;
+  flex-shrink: 0;
+  border-radius: 9px;
+  border: 1px solid transparent;
+  padding: 12px;
+  min-width: 0;
+}
+
+.task.later {
+  background: #191e26;
+  border-color: #292e38;
+}
+
+.task.today {
+  background: #393323;
+  border-color: #806532;
+}
+
+.task.today .task-date {
+  color: #f0cd79;
+}
+
+.task.tomorrow {
+  background: #1b2a3c;
+  border-color: #294766;
+}
+
+.task.tomorrow .task-date {
+  color: #78b4ff;
+}
+
+.task.overdue {
+  background: #38262c;
+  border-color: #713d45;
+}
+
+.task.overdue .task-date {
+  color: #ed9ba6;
+}
+
+/* NEXT ITEM: preserve due-date color */
+
+.task.is-next {
+  outline: 2px solid #68c994;
+  outline-offset: -2px;
+}
+
+.habit-card.is-next {
+  outline: 2px solid #68c994;
+  outline-offset: -2px;
+}
+
+.task-main,
+.habit-row {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+}
+
+.task input {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  accent-color: #68c994;
+}
+
+.task-title {
+  font-size: 15px;
+  font-weight: 600;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.next-indicator {
+  display: none;
+  color: #ff7777;
+  font-size: 10px;
+  font-weight: 850;
+  letter-spacing: .7px;
+  margin-left: auto;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.task.is-next .next-indicator,
+.habit-card.is-next .next-indicator {
+  display: inline-block;
+}
+
+.task-date {
+  margin: 6px 0 0 27px;
+  font-size: 12px;
+  color: #a4adba;
+}
+
+/* =========================================
+   TASK WORK DETAILS
+   ========================================= */
+
+.task-time-details {
+  display: flex;
+  justify-content: space-between;
+  gap: 5px;
+  margin: 10px 0 0 27px;
+  font-size: 11px;
+  color: #bdc6d2;
+  flex-wrap: wrap;
+}
+
+.task-work-track {
+  height: 4px;
+  margin: 6px 0 0 27px;
+  border-radius: 10px;
+  background: rgba(255,255,255,.12);
+  overflow: hidden;
+}
+
+.task-work-fill {
+  height: 100%;
+  background: #73b995;
+  border-radius: 10px;
+}
+
+/* =========================================
+   VIEW ALL TASKS
+   ========================================= */
+
+.view-all-button {
+  flex-shrink: 0;
+  margin-top: 11px;
+  padding: 10px;
+  background: #202630;
+  color: #a9c9ef;
+  border: 1px solid #343d4b;
+  border-radius: 8px;
+  font-size: 13px;
+  text-align: center;
+}
+
+.view-all-button:hover {
+  background: #293544;
+}
+
+/* =========================================
+   HABITS
+   ========================================= */
+
+.habit-card {
+  background: #1b2029;
+  border-color: #303744;
+  padding: 13px 11px;
+}
+
+.habit-title {
+  font-size: 14px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.habit-time {
+  color: #929ba8;
+  font-size: 12px;
+  margin-top: 7px;
+}
+
+.habit-complete {
+  margin-top: 10px;
+  width: 100%;
+  background: #272f3a;
+  border: 1px solid #3b4655;
+  border-radius: 6px;
+  padding: 6px;
+  color: #b8c5d5;
+  font-size: 11px;
+}
+
+.habit-complete:hover {
+  background: #354253;
+}
+
+/* =========================================
+   PINNED REMINDERS
+   ========================================= */
+
+.pinned-section {
+  flex-shrink: 0;
+  border-top: 1px solid #292e38;
+  padding-top: 12px;
+}
+
+#pinned-list {
+  display: flex;
+  gap: 9px;
+  overflow: hidden;
+  margin-top: 9px;
+}
+
+.pinned-card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 12px;
+  border-radius: 8px;
+  background: #202630;
+  border: 1px solid #343d4b;
+  font-size: 12px;
+  min-width: 0;
+  white-space: nowrap;
+}
+
+.pinned-card span:first-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.pinned-card span:last-child {
+  color: #a5afbd;
+}
+
+.empty-pins {
+  font-size: 12px;
+  color: #788391;
+  padding: 5px 0;
+}
+
+/* =========================================
+   RIGHT COLUMN
+   ========================================= */
+
+.right-column {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* =========================================
+   NEXT WIDGETS
+   ========================================= */
+
+.widget-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 13px;
+  flex-shrink: 0;
+}
+
+.next-widget {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-width: 0;
+  min-height: 105px;
+  padding: 16px 20px;
+  border-radius: 11px;
+  background: #1b242e;
+  border: 1px solid #303b49;
+}
+
+.true-next-widget {
+  background: #202c27;
+  border-color: #3a5145;
+}
+
+.event-widget {
+  background: #1b2a3c;
+  border-color: #294766;
+}
+
+.widget-label {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  color: #a8b4c2;
+  margin-bottom: 6px;
+}
+
+.true-next-widget .widget-label {
+  color: #86d7a8;
+}
+
+.event-widget .widget-label {
+  color: #78b4ff;
+}
+
+#true-next-name,
+#next-event-name {
+  font-size: 21px;
+  font-weight: 650;
+  overflow-wrap: anywhere;
+}
+
+#true-next-detail,
+#next-event-time {
+  font-size: 13px;
+  margin-top: 6px;
+  color: #a9b6c6;
+}
+
+#true-next-detail {
+  color: #86d7a8;
+}
+
+#next-event-time {
+  color: #a9c9ef;
+}
+
+/* =========================================
+   CALENDAR
+   ========================================= */
+
+.calendar-section {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  min-width: 0;
+  background: #151a22;
+  border: 1px solid #292e38;
+  border-radius: 15px;
+  padding: 20px;
+  overflow: hidden;
+}
+
+.calendar-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-shrink: 0;
+  padding-bottom: 16px;
+}
+
+.calendar-header p {
+  margin-top: 5px;
+  color: #929ba8;
+  font-size: 14px;
+}
+
+.calendar-label {
+  font-size: 12px;
+  letter-spacing: 1px;
+  color: #a3adba;
+}
+
+.calendar-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.timeline {
+  position: relative;
+  height: 100%;
+  width: 100%;
+  overflow: hidden;
+}
+
+.events-layer {
+  position: absolute;
+  inset: 0;
+  left: 73px;
+  overflow: visible;
+}
+
+/* =========================================
+   TIME LABELS
+   ========================================= */
+
+.hour-label {
+  position: absolute;
+  left: 0;
+  width: 61px;
+  padding-right: 8px;
+  transform: translateY(-50%);
+  color: #b3bdca;
+  font-size: 13px;
+  font-weight: 550;
+  text-align: right;
+  white-space: nowrap;
+  z-index: 4;
+}
+
+.hour-label.first-hour {
+  transform: translateY(0);
+}
+
+/* =========================================
+   CALENDAR GRID
+   ========================================= */
+
+.calendar-grid-lines {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+/* Prominent hourly lines */
+
+.calendar-hour-line {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 1.5px;
+  background: #46505e;
+  z-index: 1;
+}
+
+/* Subtle dashed 15-minute lines */
+
+.quarter-hour-line {
+  position: absolute;
+  left: 0;
+  right: 0;
+  border-top: 1px dashed #343d49;
+  opacity: .8;
+  z-index: 1;
+}
+
+/* =========================================
+   CALENDAR EVENTS
+   ========================================= */
+
+.event {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 6px 9px;
+  border-left: 4px solid rgba(255,255,255,.55);
+  border-radius: 7px;
+  overflow: hidden;
+  min-height: 26px;
+  z-index: 2;
+  text-align: center;
+}
+
+.event-title {
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.15;
+  width: 100%;
+  overflow-wrap: anywhere;
+  text-align: center;
+}
+
+.event-time {
+  font-size: 13px;
+  font-weight: 600;
+  color: #f0f3f8;
+  white-space: nowrap;
+  text-align: center;
+  flex-shrink: 0;
+}
+
+/* Green outline for next calendar event */
+
+.event.is-next {
+  outline: 2px solid #68c994;
+  outline-offset: -2px;
+  z-index: 5;
+}
+
+/* =========================================
+   CURRENT TIME INDICATOR
+   ========================================= */
+
+.current-time-marker {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 0;
+  border-top: 2px solid #55aaff;
+  z-index: 20;
+  pointer-events: none;
+}
+
+.time-arrow {
+  position: absolute;
+  left: -5px;
+  top: -9px;
+  color: #55aaff;
+  font-size: 12px;
+}
+
+.time-label {
+  position: absolute;
+  left: 8px;
+  top: -11px;
+  padding: 4px 8px;
+  background: #55aaff;
+  color: #101318;
+  font-size: 11px;
+  font-weight: 700;
+  border-radius: 4px;
+  white-space: nowrap;
+}
+
+/* =========================================
+   FULL TASK LIST MODAL
+   ========================================= */
+
+.modal {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0,0,0,.72);
+  z-index: 100;
+  padding: 30px;
+}
+
+.modal.hidden {
+  display: none;
+}
+
+.modal-content {
+  display: flex;
+  flex-direction: column;
+  width: min(750px, 90vw);
+  max-height: 85vh;
+  background: #171d26;
+  border: 1px solid #394454;
+  border-radius: 15px;
+  padding: 24px;
+  overflow: hidden;
+}
+
+.modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-shrink: 0;
+  margin-bottom: 20px;
+}
+
+.modal-header p {
+  color: #929ba8;
+  font-size: 13px;
+  margin-top: 6px;
+}
+
+.close-button {
+  background: #29313d;
+  border: 0;
+  color: white;
+  font-size: 18px;
+  border-radius: 7px;
+  width: 36px;
+  height: 36px;
+}
+
+#all-task-list {
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  padding-right: 5px;
+}
+
+.all-task-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  padding: 13px;
+  border-radius: 9px;
+  background: #202630;
+}
+
+.all-task-row.currently-visible {
+  border: 1px solid #806532;
+  background: #302b21;
+}
+
+.all-task-info {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+
+.all-task-info strong {
+  font-size: 14px;
+}
+
+.all-task-info span {
+  color: #a0abba;
+  font-size: 12px;
+}
+
+.all-task-info .task-list-status {
+  color: #d9b96d;
+  font-size: 10px;
+}
+
+.pin-button {
+  border: 1px solid #465366;
+  background: #293544;
+  color: #d4deeb;
+  padding: 8px 12px;
+  border-radius: 7px;
+  white-space: nowrap;
+  font-size: 12px;
+}
+
+.pin-button.pinned {
+  background: #3b3420;
+  border-color: #75603a;
+  color: #e5c47a;
+}
+
+.empty-tasks {
+  color: #a0abba;
+  padding: 20px;
+  text-align: center;
+}
+
+/* =========================================
+   RESPONSIVE
+   ========================================= */
+
+@media (max-width: 1300px) {
+  .dashboard {
+    padding: 16px;
+    gap: 15px;
+  }
+
+  #clock {
+    font-size: clamp(55px, 6vw, 85px);
+  }
+
+  .productivity-columns {
+    grid-template-columns: 1.2fr .8fr;
+  }
+
+  .task-title {
+    font-size: 13px;
+  }
+
+  .task-time-details {
+    font-size: 10px;
+  }
+
+  .event {
+    padding: 5px;
+    gap: 4px;
+  }
+
+  .event-title {
+    font-size: 13px;
+  }
+
+  .event-time {
+    font-size: 11px;
+  }
+}
+
+
+/* =========================================
+   DAILYVIEW FEATURE / ANIMATION OVERRIDES
+   ========================================= */
+
+.clock-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(170px, .42fr);
+  align-items: center;
+  gap: 18px;
+}
+
+.clock-section {
+  min-width: 0;
+}
+
+#date {
+  color: #f2f4f7;
+  font-size: 20px;
+  font-weight: 500;
+}
+
+.exit-screensaver-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-height: 88px;
+  padding: 16px;
+  color: #dce5ef;
+  background: #1b222c;
+  border: 1px solid #3a4655;
+  border-radius: 12px;
+  font-size: 16px;
+  font-weight: 600;
+  transition: background .2s, border-color .2s, transform .2s;
+}
+.exit-screensaver-button:hover {
+  background: #293747;
+  border-color: #6d849e;
+  transform: translateY(-2px);
+}
+.exit-icon { font-size: 30px; }
+
+.productivity-columns {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+.tasks-section,
+.habits-section { min-height: 0; }
+#task-list,
+#habit-list {
+  flex: 1 1 auto;
+  overflow-y: auto;
+  padding: 2px 5px 4px 2px;
+  scrollbar-width: thin;
+  scrollbar-color: #465366 transparent;
+}
+#task-list::-webkit-scrollbar,
+#habit-list::-webkit-scrollbar,
+#all-task-list::-webkit-scrollbar { width: 7px; }
+#task-list::-webkit-scrollbar-thumb,
+#habit-list::-webkit-scrollbar-thumb,
+#all-task-list::-webkit-scrollbar-thumb {
+  background: #465366;
+  border-radius: 8px;
+}
+
+.pinned-section {
+  flex: 0 0 auto;
+  min-height: 118px;
+  padding-top: 15px;
+}
+#pinned-list {
+  min-height: 68px;
+  align-items: stretch;
+  flex-wrap: wrap;
+  overflow-y: auto;
+  max-height: 94px;
+}
+.pinned-card { min-height: 48px; }
+
+.task.this-week,
+.habit-card.this-week {
+  background: #393323;
+  border-color: #806532;
+}
+.task.this-week .task-date,
+.habit-card.this-week .habit-time { color: #f0cd79; }
+
+.task.next-week,
+.habit-card.next-week {
+  background: #1b2a3c;
+  border-color: #294766;
+}
+.task.next-week .task-date,
+.habit-card.next-week .habit-time { color: #78b4ff; }
+
+.task.later,
+.habit-card.later {
+  background: #191e26;
+  border-color: #292e38;
+}
+.task.overdue,
+.habit-card.overdue {
+  background: #38262c;
+  border-color: #713d45;
+}
+.task.overdue .task-date,
+.habit-card.overdue .habit-time { color: #ed9ba6; }
+
+.task,
+.habit-card {
+  animation: card-slide-in .28s ease both;
+}
+@keyframes card-slide-in {
+  from { opacity:  0; transform: translateY(13px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.task.is-next,
+.habit-card.is-next {
+  outline: 2px solid #68c994;
+  outline-offset: 3px;
+  animation: next-outline-in .3s ease both;
+}
+@keyframes next-outline-in {
+  from { outline-color: transparent; }
+  to { outline-color: #68c994; }
+}
+
+.widget-row { grid-template-columns: 1fr 1fr; transition: grid-template-columns .3s ease; }
+.next-widget { position: relative; transition: flex .3s, opacity .25s, transform .25s; }
+.next-main-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+#true-next-name { flex: 1; min-width: 0; }
+.play-button {
+  flex: 0 0 auto;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  border: 1px solid #5b9878;
+  background: #294638;
+  color: #a9f0c6;
+  font-size: 17px;
+  cursor: pointer;
+  transition: transform .2s, background .2s;
+}
+.play-button:hover { transform: scale(1.08); background: #365b47; }
+.work-status { min-height: 13px; margin-top: 4px; color: #a9d9bd; font-size: 10px; }
+.next-widget.is-hidden { display: none; }
+.widget-row:has(.next-widget.is-hidden) { grid-template-columns: 1fr; }
+.true-next-widget.is-event-next {
+  outline: 2px solid #68c994;
+  outline-offset: 4px;
+  background: rgba(64, 145, 103, .13);
+  border-color: transparent;
+}
+
+.calendar-header { gap: 12px; }
+.calendar-header p { color: #f2f4f7; font-size: 16px; }
+.calendar-label {
+  border: 1px solid #394454;
+  background: #202630;
+  border-radius: 7px;
+  padding: 9px 12px;
+  color: #d8e2ee;
+  cursor: pointer;
+  transition: background .2s, transform .2s;
+}
+.calendar-label:hover { background: #303d4d; transform: translateY(-1px); }
+
+.event {
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  text-align: left;
+  border: 1px solid rgba(255,255,255,.78);
+  padding: 5px 9px;
+  outline: none;
+}
+.event-title { flex: 1; text-align: left; font-size: 14px; }
+.event-time { text-align: right; font-size: 12px; }
+.event.is-next {
+  outline: 2px solid #68c994;
+  outline-offset: 3px;
+}
+.event.calendar-task {
+  background: transparent !important;
+  border: 1px solid var(--item-color);
+  color: var(--item-color);
+}
+.event.calendar-task .event-time { color: inherit; }
+.event.calendar-task.is-next {
+  outline: none;
+  background: rgba(104, 201, 148, .13) !important;
+  border-color: transparent;
+  color: #a5e8c0;
+}
+.event.calendar-task.is-next .event-title {
+  outline: 2px solid #68c994;
+  outline-offset: 4px;
+  border-radius: 3px;
+}
+.calendar-section,
+.events-layer { transition: opacity .25s ease; }
+.calendar-section.view-changing { opacity: .72; }
+
+#all-task-list { flex: 1 1 auto; min-height: 0; }
+.pin-button:disabled {
+  color: #687382;
+  background: #1a2028;
+  border-color: #303744;
+  opacity: .55;
+  cursor: not-allowed;
+}
+.modal-content { animation: modal-open .22s ease both; }
+.modal.hidden .modal-content { animation: none; }
+@keyframes modal-open {
+  from { opacity: 0; transform: translateY(14px) scale(.985); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+
+.calendar-day-label {
+  position: absolute;
+  top: 5px;
+  z-index: 3;
+  padding: 0 5px 7px;
+  color: #dfe7f0;
+  font-size: 12px;
+  font-weight: 700;
+  text-align: center;
+  border-bottom: 1px solid #394454;
+  white-space: nowrap;
+  overflow: hidden;
+}
+.calendar-day-separator {
+  position: absolute;
+  top: 30px;
+  bottom: 0;
+  width: 1px;
+  background: #343d49;
+  z-index: 1;
+  pointer-events: none;
+}
+.event.calendar-habit {
+  background: transparent !important;
+  border: 1px dashed var(--item-color);
+  color: var(--item-color);
+}
+.event.calendar-habit .event-time { color: inherit; }
+.event.calendar-habit.is-next {
+  outline: 2px solid #68c994;
+  outline-offset: 3px;
+  background: rgba(104, 201, 148, .13) !important;
+}
+
+.modal.closing { animation: modal-overlay-close .18s ease forwards; }
+.modal.closing .modal-content { animation: modal-close .18s ease forwards; }
+@keyframes modal-close {
+  from { opacity: 1; transform: translateY(0) scale(1); }
+  to { opacity: 0; transform: translateY(10px) scale(.985); }
+}
+@keyframes modal-overlay-close {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+.true-next-widget.is-event-next {
+  animation: next-outline-in .3s ease both;
+}
+
+
+/* =========================================
+   ROUND 3: SPACING, OUTLINES, CALENDAR
+   ========================================= */
+
+.dashboard { gap: 34px; padding: 28px; }
+.left-column { gap: 26px; }
+.productivity-columns { gap: 28px; }
+.section-heading { margin-bottom: 14px; }
+.progress-track { margin-bottom: 20px; }
+
+/* Room around cards so the green outline is never clipped */
+#task-list, #habit-list {
+  gap: 20px;
+  padding: 10px 12px 12px 10px;
+}
+.task, .habit-card { padding: 16px 16px; }
+.task.is-next, .habit-card.is-next {
+  outline: 2px solid #68c994;
+  outline-offset: 6px;
+}
+.task-date { margin-top: 8px; }
+.task-time-details { margin-top: 12px; }
+.habit-time { margin-top: 9px; }
+.habit-complete { margin-top: 13px; }
+.view-all-button { margin-top: 16px; }
+#pinned-list { gap: 14px; padding: 4px 2px; }
+.pinned-section { padding-top: 20px; }
+
+/* Play button in its own widget, left of Up Next */
+.widget-row { grid-template-columns: auto 1fr 1fr; gap: 18px; }
+.widget-row:has(.event-widget.is-hidden) { grid-template-columns: auto 1fr; }
+.play-widget {
+  align-items: center;
+  padding: 16px 22px;
+  background: #1f3a2d;
+  border-color: #4f8a69;
+}
+.play-widget .play-button {
+  width: 66px;
+  height: 66px;
+  font-size: 26px;
+  background: #2d5a43;
+  border-color: #68c994;
+  color: #b8f5d0;
+}
+.play-widget .play-button:hover { background: #3a7355; }
+
+/* Exit button sits further left, away from the play widget */
+.clock-row {
+  grid-template-columns: minmax(0, 1fr) minmax(170px, .42fr);
+  padding-right: 34px;
+}
+
+/* Hour dividers: restored to original style */
+.calendar-hour-line { height: 1.5px; background: #46505e; opacity: 1; }
+.quarter-hour-line { border-top: 1px dashed #343d49; }
+
+/* Calendar blocks: all outlined, spaced */
+.event { border: 1px solid rgba(255,255,255,.78); }
+
+/* Tasks/habits on calendar: translucent tinted fill */
+.event.calendar-task,
+.event.calendar-habit {
+  background: color-mix(in srgb, var(--item-color) 30%, transparent) !important;
+  border: 1px solid color-mix(in srgb, var(--item-color) 85%, white);
+  color: #f2f4f7;
+}
+.event.calendar-habit { border-style: dashed; }
+.event.calendar-task .event-time,
+.event.calendar-habit .event-time { color: #e6ebf2; }
+
+/* Up Next task/habit on calendar: translucent green, NO outline */
+.event.calendar-task.is-next,
+.event.calendar-habit.is-next {
+  outline: none !important;
+  background: rgba(104, 201, 148, .38) !important;
+  border-color: rgba(104, 201, 148, .9);
+  color: #d6f7e3;
+}
+.event.calendar-task.is-next .event-title { outline: none; }
+
+/* Real events keep the green outline when Up Next */
+.event.is-next:not(.calendar-task):not(.calendar-habit) {
+  outline: 2px solid #68c994;
+  outline-offset: 3px;
+}
+
+
+/* =========================================
+   ROUND 4: PLAY WIDGET ON LEFT HALF
+   ========================================= */
+
+.dashboard { position: relative; }
+.left-column { position: relative; }
+
+.widget-row { grid-template-columns: 1fr 1fr; }
+.widget-row:has(.event-widget.is-hidden) { grid-template-columns: 1fr; }
+
+.widget-row .next-widget,
+.play-widget { height: 130px; min-height: 130px; }
+
+/* Sits at the right edge of the left half, directly beside Up Next */
+.play-widget {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 130px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  z-index: 5;
+}
+
+/* Keep the clock row and exit button clear of the play widget */
+.clock-row { padding-right: 160px; }
+
+
+/* =========================================
+   ROUND 5
+   ========================================= */
+
+/* Task + habit due colors: today yellow, tomorrow blue, later gray */
+.task.today, .habit-card.today { background: #393323; border-color: #806532; }
+.task.today .task-date, .habit-card.today .habit-time { color: #f0cd79; }
+.task.tomorrow, .habit-card.tomorrow { background: #1b2a3c; border-color: #294766; }
+.task.tomorrow .task-date, .habit-card.tomorrow .habit-time { color: #78b4ff; }
+.task.later, .habit-card.later { background: #191e26; border-color: #292e38; }
+.task.later .task-date, .habit-card.later .habit-time { color: #a4adba; }
+
+/* Pinned reminders: 7 days yellow, next 7 blue, then gray */
+.pinned-card.this-week { background: #393323; border-color: #806532; }
+.pinned-card.this-week span:last-child { color: #f0cd79; }
+.pinned-card.next-week { background: #1b2a3c; border-color: #294766; }
+.pinned-card.next-week span:last-child { color: #78b4ff; }
+.pinned-card.later { background: #191e26; border-color: #292e38; }
+.pinned-card.overdue { background: #38262c; border-color: #713d45; }
+.pinned-card.overdue span:last-child { color: #ed9ba6; }
+
+/* Play button (circle only) with a small exit button beneath it */
+.play-stack {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 84px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  padding-top: 18px;
+  z-index: 5;
+}
+.play-stack .play-button {
+  width: 70px;
+  height: 70px;
+  font-size: 28px;
+  background: #2d5a43;
+  border: 2px solid #68c994;
+  color: #b8f5d0;
+}
+.play-stack .play-button:hover { background: #3a7355; }
+
+.play-stack .exit-screensaver-button {
+  min-height: 0;
+  width: 84px;
+  padding: 8px 6px;
+  gap: 6px;
+  font-size: 12px;
+  border-radius: 8px;
+}
+.play-stack .exit-icon { font-size: 15px; }
+
+.clock-row { grid-template-columns: minmax(0, 1fr); padding-right: 110px; }
+
+
+/* =========================================
+   ROUND 6: SPOTIFY, ALL-DAY ROW, NO FLASH
+   ========================================= */
+
+.hidden { display: none !important; }
+
+/* Cards only animate via JS when something actually changes */
+.task, .habit-card { animation: none; }
+
+.top-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  padding-right: 110px;
+}
+
+.spotify-widget {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+  max-width: 420px;
+  padding: 10px 16px;
+  background: #1b242e;
+  border: 1px solid #303b49;
+  border-radius: 12px;
+}
+.spotify-widget.is-paused { opacity: .7; }
+.spotify-art { width: 58px; height: 58px; border-radius: 7px; object-fit: cover; flex-shrink: 0; }
+.spotify-info { min-width: 0; width: 230px; }
+#spotify-title, #spotify-artist {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+#spotify-title { font-size: 15px; font-weight: 650; }
+#spotify-artist { font-size: 12px; color: #a9b6c6; margin-top: 2px; }
+.spotify-progress {
+  height: 3px;
+  margin-top: 9px;
+  border-radius: 10px;
+  background: rgba(255,255,255,.14);
+  overflow: hidden;
+}
+#spotify-progress-fill { height: 100%; width: 0%; background: #1ed760; }
+.spotify-connect {
+  padding: 10px 14px;
+  background: #1d3a2b;
+  color: #9ff0bd;
+  border: 1px solid #3f8a5f;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+}
+.spotify-connect:hover:not(:disabled) { background: #28513b; }
+.spotify-connect:disabled { opacity: .55; cursor: default; }
+
+/* All-day strip above the calendar columns */
+.all-day-row {
+  position: relative;
+  display: grid;
+  margin-left: 73px;
+  padding-bottom: 10px;
+  flex-shrink: 0;
+}
+.all-day-label {
+  position: absolute;
+  left: -73px;
+  top: 3px;
+  width: 61px;
+  padding-right: 8px;
+  text-align: right;
+  color: #929ba8;
+  font-size: 11px;
+  font-weight: 600;
+}
+.all-day-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 0 3px;
+  min-width: 0;
+}
+.all-day-event {
+  padding: 3px 9px;
+  border: 1px solid rgba(255,255,255,.78);
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.3;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+
+/* =========================================
+   ROUND 7
+   ========================================= */
+
+/* Day header: date on top, all-day events beneath it */
+.all-day-row { padding-bottom: 8px; }
+.all-day-cell { gap: 5px; padding: 0 3px; }
+.calendar-day-label {
+  position: static;
+  padding: 0 5px 7px;
+  font-size: 13px;
+  text-align: center;
+  border-bottom: 1px solid #394454;
+}
+.all-day-label { top: 30px; }
+.calendar-day-separator { top: 0; }
+
+/* Red NEXT marker follows the TOP card of each list, not the Up Next item */
+.task .next-indicator,
+.habit-card .next-indicator { display: none !important; }
+.task.list-top .next-indicator,
+.habit-card.list-top .next-indicator { display: inline-block !important; }
+
+/* Bigger exit button, kept clear of the Spotify widget */
+.play-stack { width: 130px; }
+.play-stack .exit-screensaver-button {
+  width: 130px;
+  min-height: 64px;
+  padding: 12px 10px;
+  gap: 10px;
+  font-size: 16px;
+  border-radius: 10px;
+}
+.play-stack .exit-icon { font-size: 22px; }
+.top-row { padding-right: 160px; }
+.clock-row { padding-right: 160px; }
+
+/* Bigger Spotify widget */
+.spotify-widget {
+  gap: 18px;
+  max-width: 540px;
+  padding: 14px 22px;
+  border-radius: 14px;
+}
+.spotify-art { width: 88px; height: 88px; border-radius: 9px; }
+.spotify-info { flex: 1; min-width: 0; width: 300px; }
+#spotify-title { font-size: 20px; }
+#spotify-artist { font-size: 15px; margin-top: 3px; }
+.spotify-progress { height: 5px; margin-top: 12px; }
+.spotify-connect { padding: 14px 20px; font-size: 15px; }
+
+
+/* =========================================
+   ROUND 8: SYNC STATUS
+   ========================================= */
+
+.calendar-controls { display: flex; align-items: center; gap: 12px; }
+.sync-status { font-size: 12px; color: #929ba8; white-space: nowrap; }
+.sync-status.has-error { color: #ed9ba6; }
+
+
+/* =========================================
+   ROUND 11: STOP BUTTON, EXIT UNDER SPOTIFY, HEADING BUTTONS
+   ========================================= */
+
+.play-stack .stop-button {
+  width: 70px;
+  height: 70px;
+  border-radius: 50%;
+  font-size: 26px;
+  background: #5a2d36;
+  border: 2px solid #d9707e;
+  color: #f5b8c0;
+  cursor: pointer;
+  transition: transform .2s, background .2s;
+}
+.play-stack .stop-button:hover { transform: scale(1.08); background: #733a45; }
+
+/* Exit sits under the Spotify widget, so the play stack needs no extra room */
+.spotify-column {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 12px;
+  min-width: 0;
+}
+.top-row { align-items: flex-start; }
+.spotify-column .exit-screensaver-button {
+  width: 130px;
+  min-height: 52px;
+  padding: 10px 12px;
+  font-size: 16px;
+  border-radius: 10px;
+}
+.play-stack { width: 84px; }
+.top-row { padding-right: 110px; }
+.clock-row { padding-right: 110px; }
+
+.heading-left { display: flex; align-items: center; gap: 14px; }
+.heading-left h2 { margin: 0; }
+.heading-button {
+  padding: 5px 12px;
+  font-size: 12px;
+  color: #b9c4d2;
+  background: #1b232d;
+  border: 1px solid #36424f;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background .2s, color .2s;
+}
+.heading-button:hover { background: #26323f; color: #fff; }
+
+
+/* =========================================
+   ROUND 12: SCREEN SAVER TIME SCREEN
+   ========================================= */
+
+.time-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 300;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  background: #000;
+  cursor: none;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity .6s ease, visibility 0s linear .6s;
+}
+.time-screen.is-visible {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transition: opacity .6s ease, visibility 0s;
+}
+.time-screen.instant { transition: none; }
+
+#time-screen-clock {
+  font-size: clamp(120px, 20vw, 420px);
+  font-weight: 300;
+  letter-spacing: -.03em;
+  line-height: 1;
+  white-space: nowrap;
+  color: #f2f4f7;
+  font-variant-numeric: tabular-nums;
+}
+#time-screen-date {
+  font-size: clamp(28px, 3vw, 68px);
+  font-weight: 400;
+  color: #929ba8;
+}
