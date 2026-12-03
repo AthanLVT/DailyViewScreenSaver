@@ -5,20 +5,30 @@ const BASE_URL = "https://api.app.reclaim.ai";
 const CONFIG_PATH = path.join(__dirname, "..", "reclaim-config.json");
 
 function loadReclaimConfig() {
+  // The key saved in DailyView's Settings window wins.
+  let savedKey = "";
   try {
-    if (!fs.existsSync(CONFIG_PATH)) {
-      return { apiKey: "" };
+    savedKey = require("../settings-store").load().reclaimApiKey || "";
+  } catch (err) {
+    // Running outside the app: only the old reclaim-config.json applies.
+  }
+
+  try {
+    let raw = {};
+    if (fs.existsSync(CONFIG_PATH)) {
+      raw = JSON.parse(fs.readFileSync(CONFIG_PATH, "utf8"));
     }
-    const raw = JSON.parse(fs.readFileSync(CONFIG_PATH, "utf8"));
+    const fileKey = typeof raw.apiKey === "string" ? raw.apiKey.trim() : "";
     return {
-      apiKey: typeof raw.apiKey === "string" ? raw.apiKey.trim() : "",
+      // An existing reclaim-config.json still works when Settings has no key.
+      apiKey: savedKey || fileKey,
       // How to order tasks: "schedule" (default: the order Reclaim plans work),
       // "index", "sortKey" or "priority"
       taskOrder: ["schedule", "index", "sortKey", "priority"].includes(raw.taskOrder) ? raw.taskOrder : "schedule"
     };
   } catch (err) {
     console.warn("Could not read reclaim-config.json:", err.message);
-    return { apiKey: "" };
+    return { apiKey: savedKey, taskOrder: "schedule" };
   }
 }
 
@@ -347,7 +357,7 @@ async function fetchReclaimData(options = {}) {
   if (!config.apiKey) {
     return {
       configured: false, tasks: [], habits: [], events: [],
-      error: "No Reclaim API key found in reclaim-config.json"
+      error: "No Reclaim API key set (add one in DailyView Settings)"
     };
   }
 

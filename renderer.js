@@ -1931,7 +1931,7 @@ function renderSpotify() {
     connect.disabled = !spotifyState.configured;
     connect.title = spotifyState.configured
       ? "Log in to Spotify in your browser"
-      : "Add your client ID to spotify-config.json";
+      : "Add your Spotify client ID in DailyView Settings (tray icon)";
     return;
   }
 
@@ -2136,6 +2136,7 @@ function setTimeScreen(visible, instant = false) {
 }
 
 function handleScreenSaverMode(mode) {
+  const previousMode = screenSaverMode;
   screenSaverMode = mode;
 
   if (mode === "transition") {
@@ -2157,7 +2158,8 @@ function handleScreenSaverMode(mode) {
     renderNextEvent();
     renderCalendar();
     refreshDashboardData();
-    setTimeScreen(false);
+    // From the time screen it fades out; straight from hidden (tray) it is instant.
+    setTimeScreen(false, previousMode === "watching");
   } else {
     closeTaskModal();
     setCalendarView("day");
@@ -2193,6 +2195,10 @@ function initializeScreenSaver() {
   }
 
   window.dailyView.onScreenSaverMode(handleScreenSaverMode);
+  window.dailyView.onRefreshRequest?.(() => {
+    refreshDashboardData();
+    pollSpotify();
+  });
   ["mousemove", "mousedown", "keydown", "wheel", "touchstart"].forEach(name => {
     document.addEventListener(name, reportTransitionInput, { passive: true });
   });

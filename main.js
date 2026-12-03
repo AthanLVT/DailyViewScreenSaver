@@ -11,6 +11,7 @@ const {
 } = require("electron");
 const path = require("path");
 const fs = require("fs");
+const settingsStore = require("./settings-store");
 const reclaimProvider = require("./providers/reclaim");
 const googleCalendarProvider = require("./providers/google-calendar");
 const syncProvider = require("./providers/sync");
@@ -20,8 +21,10 @@ const spotifyProvider = require("./providers/spotify");
 // SCREEN SAVER SETTINGS
 // =========================================
 
-const IDLE_SECONDS = 5 * 60;          // no input for this long -> time screen
-const TRANSITION_MS = 15 * 1000;      // time screen length before the full dashboard
+// The timings come from the Settings window (tray icon > Settings).
+const idleSeconds = () => settingsStore.load().idleMinutes * 60;
+const transitionMs = () => settingsStore.load().transitionSeconds * 1000;
+
 const HOTKEY = "Control+Alt+PageDown"; // jump straight to the time screen
 // Right after the time screen appears, input is ignored for this long. Showing
 // a window can make Windows reset its idle counter (it looks like input), and
@@ -40,10 +43,11 @@ let baseTime = 0;
 let isQuitting = false;
 
 let mainWindow = null;
+let settingsWindow = null;
 let tray = null;
 
 // =========================================
-// WINDOW
+// WINDOWS
 // =========================================
 
 function createWindow() {
@@ -83,6 +87,43 @@ function ensureWindow() {
   return mainWindow;
 }
 
+function openSettings() {
+  if (settingsWindow && !settingsWindow.isDestroyed()) {
+    if (settingsWindow.isMinimized()) settingsWindow.restore();
+    settingsWindow.show();
+    settingsWindow.focus();
+    return;
+  }
+
+  settingsWindow = new BrowserWindow({
+    width: 560,
+    height: 700,
+    show: false,
+    resizable: false,
+    minimizable: false,
+    maximizable: false,
+    autoHideMenuBar: true,
+    backgroundColor: "#101318",
+    title: "DailyView Settings",
+    icon: path.join(__dirname, "assets", "icon.ico"),
+    webPreferences: {
+      preload: path.join(__dirname, "settings-preload.js"),
+      nodeIntegration: false,
+      contextIsolation: true
+    }
+  });
+
+  settingsWindow.setMenu(null);
+  settingsWindow.loadFile("settings.html");
+  settingsWindow.once("ready-to-show", () => {
+    if (settingsWindow && !settingsWindow.isDestroyed()) {
+      settingsWindow.show();
+      settingsWindow.focus();
+    }
+  });
+  settingsWindow.on("closed", () => { settingsWindow = null; });
+}
+
 // Small log of screen saver events, so a surprise cancel can be explained.
 // Written to screensaver.log in the app's user data folder.
 function logScreenSaver(message) {
@@ -94,9 +135,32 @@ function logScreenSaver(message) {
   }
 }
 
+function sendToDashboard(channel, payload) {
+  if (!mainWindow || mainWindow.isDestroyed()) return;
+  const contents = mainWindow.webContents;
+  if (contents.isLoading()) {
+    contents.once("did-finish-load", () => contents.send(channel, payload));
+  } else {
+    contents.send(channel, payload);
+  }
+}
+
 function sendMode(mode) {
-  if (mainWindow && !mainWindow.isDestroyed()) {
-    mainWindow.webContents.send("dailyview:mode", mode);
+  sendToDashboard("dailyview:mode", mode);
+}
+
+function showSaverWindow(win, { focus }) {
+  const display = screen.getDisplayNearestPoint(screen.getCursorScreenPoint());
+  win.setBounds(display.bounds);
+  win.setAlwaysOnTop(true, "screen-saver");
+  win.setFullScreen(true);
+  if (focus) {
+    win.show();
+    win.focus();
+  } else {
+    // showInactive() does not grab keyboard focus. Grabbing focus is what makes
+    // Windows count a fake key press and reset the idle timer.
+    win.showInactive();
   }
 }
 
@@ -116,17 +180,10 @@ function startTransition(source) {
 
   // Tell the page first so the time screen is already up when the window appears.
   sendMode("transition");
-
-  const display = screen.getDisplayNearestPoint(screen.getCursorScreenPoint());
-  win.setBounds(display.bounds);
-  win.setAlwaysOnTop(true, "screen-saver");
-  win.setFullScreen(true);
-  // showInactive() does not grab keyboard focus. Grabbing focus is what makes
-  // Windows count a fake key press and reset the idle timer.
-  win.showInactive();
+  showSaverWindow(win, { focus: false });
 
   clearTimeout(transitionTimer);
-  transitionTimer = setTimeout(startSaver, TRANSITION_MS);
+  transitionTimer = setTimeout(startSaver, transitionMs());
 }
 
 function startSaver() {
@@ -136,6 +193,21 @@ function startSaver() {
   transitionTimer = null;
   logScreenSaver("full screen saver started");
   sendMode("saver");
+}
+
+// Tray: go straight to the full dashboard, skipping the time screen.
+function startSaverNow() {
+  if (state === "saver") return;
+  if (state === "transition") {
+    startSaver();
+    return;
+  }
+
+  const win = ensureWindow();
+  state = "saver";
+  logScreenSaver("full screen saver started (tray)");
+  sendMode("saver");
+  showSaverWindow(win, { focus: true });
 }
 
 function cancelScreenSaver(reason = "unknown") {
@@ -161,7 +233,7 @@ function tick() {
   const idle = powerMonitor.getSystemIdleTime();
 
   if (state === "watching") {
-    if (idle >= IDLE_SECONDS) startTransition("idle");
+    if (idle >= idleSeconds()) startTransition("idle");
     return;
   }
 
@@ -194,6 +266,36 @@ ipcMain.handle("dailyview:exit-screensaver", () => {
 });
 
 // =========================================
+// SETTINGS
+// =========================================
+
+ipcMain.handle("dailyview:settings-get", () => settingsStore.load());
+
+ipcMain.handle("dailyview:settings-save", (_event, input) => {
+  const result = settingsStore.validate(input);
+  if (!result.ok) return result;
+
+  try {
+    settingsStore.save(result.values);
+  } catch (error) {
+    console.warn("[DailyView] Could not save settings:", error);
+    return { ok: false, error: `Could not save settings: ${error.message}` };
+  }
+
+  logScreenSaver(
+    `settings saved (start after ${result.values.idleMinutes} min, time screen ${result.values.transitionSeconds} s)`
+  );
+  // Pick up a new Reclaim key or Spotify client ID right away.
+  sendToDashboard("dailyview:refresh-request");
+  return { ok: true, values: settingsStore.load() };
+});
+
+ipcMain.handle("dailyview:settings-close", () => {
+  if (settingsWindow && !settingsWindow.isDestroyed()) settingsWindow.close();
+  return { ok: true };
+});
+
+// =========================================
 // TRAY
 // =========================================
 
@@ -206,7 +308,8 @@ function createTray() {
   }
 
   const template = [
-    { label: "Start screen saver now", click: () => startTransition("hotkey") },
+    { label: "Start screen saver now", click: () => startSaverNow() },
+    { label: "Settings…", click: () => openSettings() },
     { type: "separator" }
   ];
 
@@ -229,9 +332,9 @@ function createTray() {
     }
   });
 
-  tray.setToolTip(`DailyView (${HOTKEY.replace("Control", "Ctrl")} starts the screen saver)`);
+  tray.setToolTip(`DailyView (${HOTKEY.replace("Control", "Ctrl")} shows the time screen)`);
   tray.setContextMenu(Menu.buildFromTemplate(template));
-  tray.on("double-click", () => startTransition("hotkey"));
+  tray.on("double-click", () => startSaverNow());
 }
 
 // =========================================
@@ -295,7 +398,7 @@ app.setAppUserModelId("com.dailyview.app");
 if (!app.requestSingleInstanceLock()) {
   app.quit();
 } else {
-  // Launching DailyView again (shortcut, double-click) starts the screen saver.
+  // Launching DailyView again (shortcut, double-click) shows the time screen.
   app.on("second-instance", () => startTransition("hotkey"));
 
   app.whenReady().then(() => {
