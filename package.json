@@ -1,0 +1,13 @@
+{
+  "name": "dailyview",
+  "version": "1.0.0",
+  "description": "Personal daily productivity dashboard",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "check-reclaim": "node scripts/check-reclaim.js"
+  },
+  "devDependencies": {
+    "electron": "^39.0.0"
+  }
+}
